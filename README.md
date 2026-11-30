@@ -98,24 +98,45 @@ Em caso de indisponibilidade da IA, o nó **`Estruturar Dados`** ativa um *fallb
 
 ## 7. Evidências do Workflow Funcionando
 
+### N8N
 ### Fluxo Completo no n8n (14 nós)
-![Workflow Completo no n8n](evidencias/01-workflow-n8n.png)
+### Workflow completo no n8n
+<img width="836" height="133" alt="image" src="https://github.com/user-attachments/assets/f409c0b3-ba7b-4958-ba75-3137196ace36" />
+
+
+### Nós - Analisar Chamado
+<img width="488" height="230" alt="image" src="https://github.com/user-attachments/assets/3ecf8430-0b32-4067-a36a-6e49124f4419" />
+
+### Nós - Registrar Chamado
+<img width="181" height="131" alt="image" src="https://github.com/user-attachments/assets/d526ab9b-c6bb-4064-a0be-2555036f547f" />
+
+### Nós - Notificar Prioridade
+<img width="203" height="263" alt="image" src="https://github.com/user-attachments/assets/7cfec687-7b98-4169-a72f-8471b864b7b0" />
+
 
 ### Execução Concluída com Sucesso
-![Execução no n8n](evidencias/02-execucao-n8n.png)
+<img width="820" height="216" alt="image" src="https://github.com/user-attachments/assets/dd4648f1-b131-4159-8f14-276c8ff9cb9a" />
 
-### Persistência em Google Sheets (`Chamados` e `Log_Erros`)
+
 ### Formulário de Preenchimento (n8n Form Trigger)
 <img width="529" height="823" alt="formulario" src="https://github.com/user-attachments/assets/7e86af9c-d477-4881-84a8-60b02502a877" />
 
-![Aba Chamados](evidencias/03-sheets-chamados.png)
-![Aba Log_Erros](evidencias/04-sheets-log-erros.png)
 
+### GOOGLE SHEETS
+### Persistência em Google Sheets (`Chamados` e `Log_Erros`)
+### Aba Chamados
+<img width="1918" height="640" alt="abachamados" src="https://github.com/user-attachments/assets/d9eea115-4257-4826-880c-7d37622d6d75" />
+
+### Aba Log_Erros
+<img width="1918" height="634" alt="abalogerros" src="https://github.com/user-attachments/assets/e62f026a-c430-46d2-aeaa-be00bc1feb6e" />
+
+### GMAIL
 ### Notificações Enviadas via Gmail
 ### E-mail Recebido pelo Gerente (Caso seja Urgênte)
 <img width="1441" height="480" alt="emailparagerente" src="https://github.com/user-attachments/assets/4025591a-21e6-4ad9-bedf-7abd3dbdcf96" />
 
-
+### E-mail Recebido pelo Cliente
+<img width="1440" height="337" alt="emailparacliente" src="https://github.com/user-attachments/assets/8bdbea5c-e448-4d1f-8adc-28b83d1f508e" />
 
 ---
 
