@@ -1,0 +1,913 @@
+{
+  "name": "SAC Inteligente - Triagem de Chamados",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Central de Atendimento (SAC)",
+        "formDescription": "Preencha o formulario e nossa equipe retornara em breve.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nome",
+              "fieldName": "nome",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "E-mail",
+              "fieldType": "email",
+              "fieldName": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "CEP",
+              "fieldName": "cep"
+            },
+            {
+              "fieldLabel": "Assunto",
+              "fieldName": "assunto",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Mensagem",
+              "fieldType": "textarea",
+              "fieldName": "mensagem",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "sac-inteligente-triagem",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Recebemos sua solicitacao! Voce recebera um e-mail de confirmacao com o protocolo."
+            }
+          }
+        }
+      },
+      "id": "f0c8d903-70b5-4e30-9e95-b9a2db2ec2b8",
+      "name": "Formulario SAC",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        96
+      ],
+      "webhookId": "1df75ef8-fd0b-4309-9c3c-acb5e27337d9"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.nome }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            },
+            {
+              "leftValue": "={{ $json.email }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            },
+            {
+              "leftValue": "={{ $json.assunto }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            },
+            {
+              "leftValue": "={{ $json.mensagem }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            },
+            {
+              "leftValue": "={{ $json.email }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              },
+              "rightValue": "@"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "126c6dd9-c156-4dac-aeb7-17f1811ea97d",
+      "name": "Entrada Valida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ String($json.cep || '').trim() !== '' }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "50c2394b-1f66-40aa-83fe-985d7da3d8aa",
+      "name": "CEP Informado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        496,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://viacep.com.br/ws/{{ String($json.cep || '').replace(/\\D/g, '') }}/json/",
+        "options": {}
+      },
+      "id": "4b0a2510-4b2d-4af7-bbfb-18b0b035976e",
+      "name": "Consulta ViaCEP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        944,
+        128
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !$json.erro }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "44a304c3-5321-408c-bf78-f683e67d0688",
+      "name": "CEP Encontrado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1168,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3.1-flash-lite",
+          "cachedResultName": "Gemini 3.1 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Voce e um analista de SAC. Analise o chamado abaixo e responda SOMENTE com um objeto JSON valido, sem markdown, com exatamente estes campos:\n- categoria: \"Tecnico\", \"Cobranca\", \"Duvida\" ou \"Cancelamento\"\n- prioridade: \"Alta\", \"Media\" ou \"Baixa\"\n- sentimento: \"Positivo\", \"Neutro\" ou \"Negativo\"\n- resumo: resumo objetivo do chamado em ate 2 frases (portugues)\n- resposta_sugerida: resposta cordial e profissional em portugues para o cliente\n\nRegras obrigatorias:\n- Use SOMENTE as informacoes presentes no chamado abaixo.\n- NUNCA invente horarios de atendimento, prazos, precos, valores, descontos, politicas, nomes de pessoas ou numeros de telefone.\n- Se o cliente perguntar algo que nao esta no chamado, diga que a equipe vai verificar e retornar, sem afirmar nenhum fato.\n- Na resposta_sugerida, nao prometa prazos nem resultados especificos.\n\nCliente: {{ $('Formulario SAC').item.json.nome }}\nAssunto: {{ $('Formulario SAC').item.json.assunto }}\nMensagem: {{ $('Formulario SAC').item.json.mensagem }}\nEndereco (ViaCEP): {{ $json.logradouro ? ($json.logradouro + ', ' + $json.bairro + ' - ' + $json.localidade + '/' + $json.uf) : 'nao disponivel' }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {
+          "googleSearch": false,
+          "urlContext": false,
+          "codeExecution": false
+        },
+        "options": {
+          "maxOutputTokens": 2048,
+          "temperature": 0.2
+        }
+      },
+      "id": "28bba585-d9cf-4a96-a33e-52b69910fc63",
+      "name": "Classificar com Gemini",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1392,
+        128
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WuPoCMjqYdd2iUQz",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const CATEGORIAS = ['Tecnico', 'Cobranca', 'Duvida', 'Cancelamento'];\nconst PRIORIDADES = ['Alta', 'Media', 'Baixa'];\nconst SENTIMENTOS = ['Positivo', 'Neutro', 'Negativo'];\nconst pick = (v, list, def) => {\n  const s = String(v || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim().toLowerCase();\n  return list.find((o) => o.toLowerCase() === s) || def;\n};\n\nconst out = [];\nfor (const item of $input.all()) {\n  const form = $('Formulario SAC').item.json;\n\n  let ai = {};\n  try {\n    const cand = item.json.candidates && item.json.candidates[0];\n    const parts = (item.json.content && item.json.content.parts) || (cand && cand.content && cand.content.parts);\n    let raw = (parts && parts[0] && parts[0].text) || item.json.text || '';\n    raw = String(raw).replace(/```json|```/g, '').trim();\n    const start = raw.indexOf('{');\n    const end = raw.lastIndexOf('}');\n    if (start >= 0 && end > start) ai = JSON.parse(raw.slice(start, end + 1));\n  } catch (e) {\n    ai = {};\n  }\n\n  let cidadeUf = '';\n  try {\n    const via = $('Consulta ViaCEP').item.json;\n    if (via && via.localidade && !via.erro) cidadeUf = via.localidade + '/' + via.uf;\n  } catch (e) {\n    cidadeUf = '';\n  }\n\n  const agora = $now.setZone('America/Sao_Paulo');\n  const sufixo = Math.random().toString(36).slice(2, 5).toUpperCase();\n  const aiOk = !!(ai && ai.categoria);\n\n  out.push({\n    json: {\n      protocolo: 'SAC-' + agora.toFormat('yyyyLLdd-HHmmss') + '-' + sufixo,\n      data_hora: agora.toFormat('yyyy-LL-dd HH:mm:ss'),\n      nome: String(form.nome || '').trim(),\n      email: String(form.email || '').trim(),\n      cep: String(form.cep || '').replace(/\\D/g, ''),\n      cidade_uf: cidadeUf,\n      assunto: form.assunto,\n      categoria: pick(ai.categoria, CATEGORIAS, 'Duvida'),\n      prioridade: pick(ai.prioridade, PRIORIDADES, aiOk ? 'Media' : 'Alta'),\n      sentimento: pick(ai.sentimento, SENTIMENTOS, 'Neutro'),\n      resumo: ai.resumo || ('[Classificacao automatica indisponivel] ' + String(form.mensagem || '').slice(0, 200)),\n      resposta_sugerida: ai.resposta_sugerida || 'Ola! Recebemos sua solicitacao e nossa equipe entrara em contato em breve.',\n      ia_ok: aiOk,\n    },\n  });\n}\nreturn out;"
+      },
+      "id": "d92e550f-a290-417e-8b97-ef02eed94862",
+      "name": "Estruturar Dados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1OozV5jpAc4ZKV0KxMDzIoDPHXjB_7EzfH3HMtqQp8wU",
+          "mode": "list",
+          "cachedResultName": "SAC_Inteligente_n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OozV5jpAc4ZKV0KxMDzIoDPHXjB_7EzfH3HMtqQp8wU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Chamados"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "protocolo": "={{ $json.protocolo }}",
+            "data_hora": "={{ $json.data_hora }}",
+            "nome": "={{ $json.nome }}",
+            "email": "={{ $json.email }}",
+            "cep": "={{ $json.cep }}",
+            "cidade_uf": "={{ $json.cidade_uf }}",
+            "categoria": "={{ $json.categoria }}",
+            "prioridade": "={{ $json.prioridade }}",
+            "sentimento": "={{ $json.sentimento }}",
+            "resumo": "={{ $json.resumo }}",
+            "resposta_sugerida": "={{ $json.resposta_sugerida }}"
+          },
+          "schema": [
+            {
+              "id": "protocolo",
+              "displayName": "protocolo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "data_hora",
+              "displayName": "data_hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cep",
+              "displayName": "cep",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cidade_uf",
+              "displayName": "cidade_uf",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "prioridade",
+              "displayName": "prioridade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "sentimento",
+              "displayName": "sentimento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "resumo",
+              "displayName": "resumo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "resposta_sugerida",
+              "displayName": "resposta_sugerida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "1f789918-b0cf-4b83-8033-7f68b841c97c",
+      "name": "Salvar Chamado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1696,
+        128
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1EfRg0BwOw4cbAaJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Estruturar Dados').item.json.prioridade }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "Alta"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Alta"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Padrao"
+        }
+      },
+      "id": "a53c8ec0-d28e-420e-8409-09200e075ddd",
+      "name": "Prioridade Alta?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        2000,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "aysllan1996@gmail.com",
+        "subject": "=[URGENTE] Chamado {{ $('Estruturar Dados').item.json.protocolo }} - {{ $('Estruturar Dados').item.json.categoria }}",
+        "message": "=<h3>Chamado de prioridade ALTA</h3>\n<p><strong>Protocolo:</strong> {{ $('Estruturar Dados').item.json.protocolo }}<br>\n<strong>Cliente:</strong> {{ $('Estruturar Dados').item.json.nome }} ({{ $('Estruturar Dados').item.json.email }})<br>\n<strong>Local:</strong> {{ $('Estruturar Dados').item.json.cidade_uf || 'nao informado' }}<br>\n<strong>Categoria:</strong> {{ $('Estruturar Dados').item.json.categoria }}<br>\n<strong>Sentimento:</strong> {{ $('Estruturar Dados').item.json.sentimento }}<br>\n<strong>Assunto:</strong> {{ $('Estruturar Dados').item.json.assunto }}</p>\n<p><strong>Resumo:</strong> {{ $('Estruturar Dados').item.json.resumo }}</p>\n<p><strong>Resposta sugerida:</strong> {{ $('Estruturar Dados').item.json.resposta_sugerida }}</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "eb111cf9-0bc8-4f5f-b954-ead968facfc9",
+      "name": "Alerta Urgente",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2224,
+        128
+      ],
+      "webhookId": "3d05879b-c698-48ee-bb15-d54ce1976b3f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RE4BgubjX0HJkQHW",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Estruturar Dados').item.json.email }}",
+        "subject": "=Protocolo {{ $('Estruturar Dados').item.json.protocolo }} - Recebemos sua solicitacao",
+        "message": "=<p>Ola, {{ $('Estruturar Dados').item.json.nome }}!</p>\n<p>Recebemos sua solicitacao e ela foi registrada com o protocolo <strong>{{ $('Estruturar Dados').item.json.protocolo }}</strong>.</p>\n<p>{{ $('Estruturar Dados').item.json.resposta_sugerida }}</p>\n<p>Atenciosamente,<br>Equipe de Atendimento</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5db350b8-8897-458e-a8ac-a342fec2344f",
+      "name": "Confirmar Cliente (Urgente)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2224,
+        320
+      ],
+      "webhookId": "655682af-1e7d-4d46-af28-352359f0c2a8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RE4BgubjX0HJkQHW",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Estruturar Dados').item.json.email }}",
+        "subject": "=Protocolo {{ $('Estruturar Dados').item.json.protocolo }} - Recebemos sua solicitacao",
+        "message": "=<p>Ola, {{ $('Estruturar Dados').item.json.nome }}!</p>\n<p>Recebemos sua solicitacao e ela foi registrada com o protocolo <strong>{{ $('Estruturar Dados').item.json.protocolo }}</strong>.</p>\n<p>{{ $('Estruturar Dados').item.json.resposta_sugerida }}</p>\n<p>Atenciosamente,<br>Equipe de Atendimento</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5766856a-26a5-474f-8b30-71e36100d83f",
+      "name": "Confirmar Cliente",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2224,
+        512
+      ],
+      "webhookId": "3fc41228-156b-4537-90e3-ce04f966fa4f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RE4BgubjX0HJkQHW",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1OozV5jpAc4ZKV0KxMDzIoDPHXjB_7EzfH3HMtqQp8wU",
+          "mode": "list",
+          "cachedResultName": "SAC_Inteligente_n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OozV5jpAc4ZKV0KxMDzIoDPHXjB_7EzfH3HMtqQp8wU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Log_Erros"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "data_hora": "={{ $now.setZone('America/Sao_Paulo').toFormat('yyyy-LL-dd HH:mm:ss') }}",
+            "etapa": "Consulta ViaCEP",
+            "motivo_erro": "={{ $json.erro ? 'CEP nao encontrado no ViaCEP' : ($json.error?.message ?? JSON.stringify($json.error ?? $json)) }}",
+            "payload_recebido": "={{ JSON.stringify($('Formulario SAC').item.json) }}",
+            "status": "Falha API Externa"
+          },
+          "schema": [
+            {
+              "id": "data_hora",
+              "displayName": "data_hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "etapa",
+              "displayName": "etapa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "motivo_erro",
+              "displayName": "motivo_erro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "payload_recebido",
+              "displayName": "payload_recebido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3c0416e6-bd1f-4499-8f04-04966a21a6a7",
+      "name": "Log Erro ViaCEP",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1168,
+        208
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1EfRg0BwOw4cbAaJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1OozV5jpAc4ZKV0KxMDzIoDPHXjB_7EzfH3HMtqQp8wU",
+          "mode": "list",
+          "cachedResultName": "SAC_Inteligente_n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OozV5jpAc4ZKV0KxMDzIoDPHXjB_7EzfH3HMtqQp8wU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Log_Erros"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "data_hora": "={{ $now.setZone('America/Sao_Paulo').toFormat('yyyy-LL-dd HH:mm:ss') }}",
+            "etapa": "Validacao de Entrada",
+            "motivo_erro": "={{ [!$json.nome ? 'nome vazio' : '', !$json.email ? 'email vazio' : '', ($json.email && !String($json.email).includes('@')) ? 'email sem @' : '', !$json.assunto ? 'assunto vazio' : '', !$json.mensagem ? 'mensagem vazia' : ''].filter(Boolean).join('; ') || 'dados incompletos ou invalidos' }}",
+            "payload_recebido": "={{ JSON.stringify($json) }}",
+            "status": "Falha Validacao"
+          },
+          "schema": [
+            {
+              "id": "data_hora",
+              "displayName": "data_hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "etapa",
+              "displayName": "etapa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "motivo_erro",
+              "displayName": "motivo_erro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "payload_recebido",
+              "displayName": "payload_recebido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dab0a996-e3fa-4f30-853a-3395ab35dd54",
+      "name": "Log Erro Validacao",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        608,
+        192
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1EfRg0BwOw4cbAaJ",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Formulario SAC": {
+      "main": [
+        [
+          {
+            "node": "Entrada Valida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada Valida?": {
+      "main": [
+        [
+          {
+            "node": "CEP Informado?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Erro Validacao",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CEP Informado?": {
+      "main": [
+        [
+          {
+            "node": "Consulta ViaCEP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classificar com Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consulta ViaCEP": {
+      "main": [
+        [
+          {
+            "node": "CEP Encontrado?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Erro ViaCEP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CEP Encontrado?": {
+      "main": [
+        [
+          {
+            "node": "Classificar com Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Erro ViaCEP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classificar com Gemini": {
+      "main": [
+        [
+          {
+            "node": "Estruturar Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estruturar Dados": {
+      "main": [
+        [
+          {
+            "node": "Salvar Chamado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar Chamado": {
+      "main": [
+        [
+          {
+            "node": "Prioridade Alta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prioridade Alta?": {
+      "main": [
+        [
+          {
+            "node": "Alerta Urgente",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Confirmar Cliente (Urgente)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Confirmar Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Erro ViaCEP": {
+      "main": [
+        [
+          {
+            "node": "Classificar com Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b910027f-7e1b-4463-b8e6-be9815c9664f",
+  "meta": {
+    "instanceId": "93fde69c5cf3d4a4fe4b3f0626fddef394a6b57de3b1f07b6911d8b505bec99e"
+  },
+  "nodeGroups": [
+    {
+      "id": "d7068a8c-060f-4bc3-90b5-c1a5082e29b7",
+      "name": "Analisar chamado",
+      "nodeIds": [
+        "50c2394b-1f66-40aa-83fe-985d7da3d8aa",
+        "4b0a2510-4b2d-4af7-bbfb-18b0b035976e",
+        "44a304c3-5321-408c-bf78-f683e67d0688",
+        "3c0416e6-bd1f-4499-8f04-04966a21a6a7",
+        "28bba585-d9cf-4a96-a33e-52b69910fc63"
+      ],
+      "description": "Parte do formulario valido: consulta o CEP (falhas vao ao log, sem parar) e a IA classifica o chamado"
+    },
+    {
+      "id": "5877e70d-124d-436f-b9f7-b6f367a3caae",
+      "name": "Registrar chamado",
+      "nodeIds": [
+        "d92e550f-a290-417e-8b97-ef02eed94862",
+        "1f789918-b0cf-4b83-8033-7f68b841c97c"
+      ],
+      "description": "Le o JSON da IA com seguranca, gera o protocolo e grava o chamado na planilha"
+    },
+    {
+      "id": "422649b8-f9a0-4556-8d8d-f783c7a5fbcf",
+      "name": "Notificar por prioridade",
+      "nodeIds": [
+        "a53c8ec0-d28e-420e-8409-09200e075ddd",
+        "eb111cf9-0bc8-4f5f-b954-ead968facfc9",
+        "5db350b8-8897-458e-a8ac-a342fec2344f",
+        "5766856a-26a5-474f-8b30-71e36100d83f"
+      ],
+      "description": "Confirma o recebimento ao cliente por e-mail; chamados de prioridade Alta tambem geram alerta urgente"
+    }
+  ],
+  "id": "JeanE2rHvfdSA7Wv",
+  "tags": []
+}
