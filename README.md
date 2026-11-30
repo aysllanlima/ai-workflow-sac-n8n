@@ -98,8 +98,6 @@ Em caso de indisponibilidade da IA, o nó **`Estruturar Dados`** ativa um *fallb
 
 ## 7. Evidências do Workflow Funcionando
 
-> Adicione os prints na pasta `evidencias/` do repositório com os nomes abaixo:
-
 ### Fluxo Completo no n8n (14 nós)
 ![Workflow Completo no n8n](evidencias/01-workflow-n8n.png)
 
@@ -107,11 +105,17 @@ Em caso de indisponibilidade da IA, o nó **`Estruturar Dados`** ativa um *fallb
 ![Execução no n8n](evidencias/02-execucao-n8n.png)
 
 ### Persistência em Google Sheets (`Chamados` e `Log_Erros`)
+![Formulário de Preenchimento - N8N]
+<img width="529" height="823" alt="formulario" src="https://github.com/user-attachments/assets/7e86af9c-d477-4881-84a8-60b02502a877" />
+
 ![Aba Chamados](evidencias/03-sheets-chamados.png)
 ![Aba Log_Erros](evidencias/04-sheets-log-erros.png)
 
 ### Notificações Enviadas via Gmail
-![E-mails Recebidos](evidencias/05-gmail-notificacoes.png)
+![E-mail Recebido pelo Gerente (caso seja Urgênte)]
+<img width="1441" height="480" alt="emailparagerente" src="https://github.com/user-attachments/assets/4025591a-21e6-4ad9-bedf-7abd3dbdcf96" />
+
+
 
 ---
 
