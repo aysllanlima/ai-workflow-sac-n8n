@@ -140,5 +140,15 @@ Em caso de indisponibilidade da IA, o nó **`Estruturar Dados`** ativa um *fallb
 
 ---
 
+### LINKS E ENTREGÁVEIS
+Abaixo encontram-se reunidos os endereços oficiais e artefatos produzidos para validação, teste e avaliação completa do projeto:
+•  Repositório Oficial do Projeto (GitHub – workflow .json, README.md e evidências): https://github.com/aysllanlima/ai-workflow-sac-n8n 
+•  Vídeo Pitch Demonstrativo (YouTube): 
+•  Formulário de Entrada em Produção (n8n Form Trigger): https://sac-inteligente.app.n8n.cloud/form/sac-inteligente-triagem
+•  Instância de Orquestração (n8n Cloud): https://sac-inteligente.app.n8n.cloud
+•  Planilha de Persistência e Auditoria (Google Sheets – abas Chamados e Log_Erros): https://docs.google.com/spreadsheets/d/1OozV5jpAc4ZKV0KxMDzIoDPHXjB_7EzfH3HMtqQp8wU/edit?usp=sharing
+
+ ---
+
 ## Autor
 **Aysllan Lima Rodrigues** — Graduação Tecnológica em Inteligência Artificial e Automação Digital (UniFECAF, 2026).
